@@ -2,33 +2,38 @@
 
 import { useState } from "react";
 
-type JokeState =
+type MovieQuoteState =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "done"; joke: string; model: string }
+  | { status: "done"; quote: string; film: string; model: string }
   | { status: "error"; message: string };
 
-/**
- * "Tell me a joke" button: checks the Gemini connection end to end.
- * The browser only talks to our own /api/joke route; the API key stays
- * on the server.
- */
-export function JokeButton() {
-  const [state, setState] = useState<JokeState>({ status: "idle" });
+export function MovieQuoteButton() {
+  const [state, setState] = useState<MovieQuoteState>({ status: "idle" });
 
-  async function tellJoke() {
+  async function getMovieQuote() {
     setState({ status: "loading" });
     try {
-      const res = await fetch("/api/joke", { method: "POST" });
+      const res = await fetch("/api/movie-quote", { method: "POST" });
       const data = await res.json();
-      if (!res.ok || typeof data.joke !== "string") {
+      if (
+        !res.ok ||
+        typeof data.quote !== "string" ||
+        typeof data.film !== "string" ||
+        typeof data.model !== "string"
+      ) {
         setState({
           status: "error",
           message: data.error ?? "Something went wrong. Try again.",
         });
         return;
       }
-      setState({ status: "done", joke: data.joke, model: data.model });
+      setState({
+        status: "done",
+        quote: data.quote,
+        film: data.film,
+        model: data.model,
+      });
     } catch {
       setState({
         status: "error",
@@ -41,19 +46,22 @@ export function JokeButton() {
     <div className="mt-8 flex flex-col items-center gap-4">
       <button
         type="button"
-        onClick={tellJoke}
+        onClick={getMovieQuote}
         disabled={state.status === "loading"}
         className="rounded-full bg-amber-300 px-6 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-wait disabled:opacity-70"
       >
-        {state.status === "loading" ? "Thinking…" : "😄 Tell me a joke"}
+        {state.status === "loading" ? "Thinking…" : "🎬 Show me a movie quote"}
       </button>
 
       <div aria-live="polite" className="w-full">
         {state.status === "done" && (
           <figure className="rounded-xl border border-white/15 bg-slate-950/40 p-4 text-left backdrop-blur-sm">
-            <blockquote className="text-white/90">{state.joke}</blockquote>
-            <figcaption className="mt-2 text-xs text-emerald-300">
-              ✓ Gemini is connected · {state.model}
+            <blockquote className="text-white/90">{state.quote}</blockquote>
+            <figcaption className="mt-2">
+              <cite className="text-sm text-white/75">{state.film}</cite>
+              <p className="mt-2 text-xs text-emerald-300">
+                ✓ Gemini is connected · {state.model}
+              </p>
             </figcaption>
           </figure>
         )}
