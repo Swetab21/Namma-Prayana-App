@@ -1,5 +1,6 @@
 import { MovieQuoteButton } from "@/components/movie-quote-button";
 import { Rangoli } from "@/components/rangoli";
+import { TripPlanner } from "@/components/trip-planner";
 
 type ChangelogEntry = {
   milestone: string;
@@ -9,6 +10,15 @@ type ChangelogEntry = {
 
 // Newest first. Add an entry here each time you finish a milestone.
 const changelog: ChangelogEntry[] = [
+  {
+    milestone: "M2",
+    title: "Day-by-day trip planner",
+    changes: [
+      "Plan a one- to seven-day trip across India",
+      "See a daily itinerary and estimated INR cost range per person",
+      "Retry with the same trip details if planning fails",
+    ],
+  },
   {
     milestone: "M0",
     title: "Placeholder app live",
@@ -41,11 +51,10 @@ export default function Home() {
           India Trip Planner
         </h1>
         <p className="mt-4 text-lg text-white/75">
-          A multi-agent assistant that plans realistic trips across India.
+          Create a day-by-day plan for your trip across India.
         </p>
-        <p className="mt-10 inline-block rounded-full border border-white/25 bg-white/10 px-5 py-2 text-sm backdrop-blur-sm">
-          Coming soon: your trip planner
-        </p>
+
+        <TripPlanner />
 
         <MovieQuoteButton />
 
