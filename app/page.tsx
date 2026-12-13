@@ -1,5 +1,6 @@
 import { MovieQuoteButton } from "@/components/movie-quote-button";
 import { Rangoli } from "@/components/rangoli";
+import { ScenicBackground, ScenicPhotoCredits } from "@/components/scenic-background";
 import { TripPlanner } from "@/components/trip-planner";
 
 type ChangelogEntry = {
@@ -10,6 +11,14 @@ type ChangelogEntry = {
 
 // Newest first. Add an entry here each time you finish a milestone.
 const changelog: ChangelogEntry[] = [
+  {
+    milestone: "M4",
+    title: "Scenic backgrounds and trip preferences",
+    changes: [
+      "Photos of Hampi, Belur, and Halebidu on the home page",
+      "Passenger counts and preferred hotel stars guide itinerary suggestions",
+    ],
+  },
   {
     milestone: "M3",
     title: "Trip follow-up chat",
@@ -44,6 +53,7 @@ const changelog: ChangelogEntry[] = [
 export default function Home() {
   return (
     <main className="bg-palace-night relative flex flex-1 items-center justify-center overflow-hidden px-6 py-24 text-white">
+      <ScenicBackground />
       {/* Decorative rangoli art, behind everything */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <Rangoli className="absolute bottom-0 left-1/2 w-[150vmin] max-w-none -translate-x-1/2 translate-y-1/2 opacity-20 sm:w-[100vmin]" />
@@ -98,6 +108,7 @@ export default function Home() {
             ))}
           </ol>
         </section>
+        <ScenicPhotoCredits />
       </div>
     </main>
   );

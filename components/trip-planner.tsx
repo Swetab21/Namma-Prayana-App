@@ -8,6 +8,8 @@ import {
   MAX_PREFERENCES_LENGTH,
   MAX_TRIP_DAYS,
   tripPlanSchema,
+  tripRequestError,
+  tripRequestSchema,
   type TripPlan,
   type TripRequest,
 } from "@/lib/trip-plan";
@@ -27,6 +29,7 @@ const buttonClassName =
 export function TripPlanner() {
   const [state, setState] = useState<PlannerState>({ status: "idle" });
   const [result, setResult] = useState<{ plan: TripPlan; version: number } | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const loading = state.status === "loading";
 
   async function planTrip(trip: TripRequest) {
@@ -76,18 +79,32 @@ export function TripPlanner() {
   function submitTrip(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
-    void planTrip({
+    const hotelStars = fields.get("hotelStars");
+    const trip = tripRequestSchema.safeParse({
       startCity: String(fields.get("startCity") ?? ""),
       destinations: String(fields.get("destinations") ?? ""),
       days: Number(fields.get("days")),
       preferences: String(fields.get("preferences") ?? ""),
+      passengers: Number(fields.get("passengers")),
+      children: Number(fields.get("children")),
+      seniors: Number(fields.get("seniors")),
+      hotelStars: hotelStars ? Number(hotelStars) : undefined,
     });
+
+    if (!trip.success) {
+      setFormError(tripRequestError(trip.error));
+      return;
+    }
+
+    setFormError(null);
+    void planTrip(trip.data);
   }
 
   return (
     <section aria-labelledby="trip-form-heading" className="mt-10 text-left">
       <form
         onSubmit={submitTrip}
+        onChange={() => setFormError(null)}
         className="mx-auto max-w-xl rounded-2xl border border-white/15 bg-slate-950/55 p-5 sm:p-6"
       >
         <h2 id="trip-form-heading" className="mb-5 text-xl font-semibold">
@@ -124,6 +141,35 @@ export function TripPlanner() {
               ))}
             </select>
           </label>
+          <label className="grid gap-1.5 text-sm">
+            Preferred hotel rating
+            <select name="hotelStars" defaultValue="" className={inputClassName}>
+              <option value="" className="bg-slate-950">No preference</option>
+              {[1, 2, 3, 4, 5].map((stars) => (
+                <option key={stars} value={stars} className="bg-slate-950">
+                  {stars} {stars === 1 ? "star" : "stars"}
+                </option>
+              ))}
+            </select>
+          </label>
+          <fieldset className="grid grid-cols-3 gap-3 sm:col-span-2" aria-describedby="passenger-count-hint">
+            <legend className="text-sm font-semibold">Passengers</legend>
+            <p id="passenger-count-hint" className="col-span-3 text-sm text-slate-300">
+              Include children and seniors in the total.
+            </p>
+            <label className="grid gap-1.5 text-sm">
+              Total
+              <input name="passengers" type="number" min={1} step={1} required defaultValue={1} className={inputClassName} />
+            </label>
+            <label className="grid gap-1.5 text-sm">
+              Children
+              <input name="children" type="number" min={0} step={1} required defaultValue={0} className={inputClassName} />
+            </label>
+            <label className="grid gap-1.5 text-sm">
+              Seniors
+              <input name="seniors" type="number" min={0} step={1} required defaultValue={0} className={inputClassName} />
+            </label>
+          </fieldset>
           <label className="grid gap-1.5 text-sm sm:col-span-2">
             Preferences or budget (optional)
             <textarea
@@ -134,6 +180,11 @@ export function TripPlanner() {
               className={inputClassName}
             />
           </label>
+          {formError && (
+            <p role="alert" className="text-sm text-rose-100 sm:col-span-2">
+              {formError}
+            </p>
+          )}
           <div className="sm:col-span-2">
             <button type="submit" className={buttonClassName}>
               Plan my trip
