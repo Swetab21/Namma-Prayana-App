@@ -2,7 +2,9 @@
 
 import { useState, type SubmitEvent } from "react";
 import {
-  MAX_TRIP_DESCRIPTION_LENGTH,
+  MAX_CITY_LENGTH,
+  MAX_DESTINATIONS_LENGTH,
+  MAX_PREFERENCES_LENGTH,
   MAX_TRIP_DAYS,
   tripPlanSchema,
   type TripPlan,
@@ -72,8 +74,10 @@ export function TripPlanner() {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     void planTrip({
-      description: String(fields.get("description") ?? "").trim(),
+      startCity: String(fields.get("startCity") ?? ""),
+      destinations: String(fields.get("destinations") ?? ""),
       days: Number(fields.get("days")),
+      preferences: String(fields.get("preferences") ?? ""),
     });
   }
 
@@ -86,37 +90,48 @@ export function TripPlanner() {
         <h2 id="trip-form-heading" className="mb-5 text-xl font-semibold">
           Plan your trip
         </h2>
-        <fieldset disabled={loading} className="grid gap-4">
-          <div className="grid gap-1.5 text-sm">
-            <label htmlFor="trip-description">Describe your trip</label>
-            <p id="trip-description-hint" className="text-slate-300">
-              Include where you’re starting, places you’d like to visit, and any interests, budget, or travel needs.
-            </p>
-            <textarea
-              id="trip-description"
-              name="description"
-              aria-describedby="trip-description-hint"
+        <fieldset disabled={loading} className="grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-1.5 text-sm">
+            Starting city in India
+            <input
+              name="startCity"
               required
-              rows={5}
-              maxLength={MAX_TRIP_DESCRIPTION_LENGTH}
-              placeholder="We’re starting in Bengaluru and want to visit Mysuru and Coorg. We enjoy local food and easy walks, and we’d like to spend around ₹5,000 per person."
+              maxLength={MAX_CITY_LENGTH}
+              placeholder="Bengaluru"
               className={inputClassName}
             />
-          </div>
-          <label className="grid max-w-xs gap-1.5 text-sm">
-            Trip length
-            <select name="days" defaultValue="" required className={inputClassName}>
-              <option value="" disabled className="bg-slate-950">
-                Choose days
-              </option>
+          </label>
+          <label className="grid gap-1.5 text-sm">
+            Destinations in India
+            <input
+              name="destinations"
+              required
+              maxLength={MAX_DESTINATIONS_LENGTH}
+              placeholder="Mysuru, Coorg"
+              className={inputClassName}
+            />
+          </label>
+          <label className="grid gap-1.5 text-sm">
+            Trip length (days)
+            <select name="days" defaultValue="3" className={inputClassName}>
               {Array.from({ length: MAX_TRIP_DAYS }, (_, index) => (
                 <option key={index + 1} value={index + 1} className="bg-slate-950">
-                  {index + 1} {index === 0 ? "day" : "days"}
+                  {index + 1}
                 </option>
               ))}
             </select>
           </label>
-          <div>
+          <label className="grid gap-1.5 text-sm sm:col-span-2">
+            Preferences or budget (optional)
+            <textarea
+              name="preferences"
+              rows={2}
+              maxLength={MAX_PREFERENCES_LENGTH}
+              placeholder="Local food, relaxed pace, ₹5,000 per person"
+              className={inputClassName}
+            />
+          </label>
+          <div className="sm:col-span-2">
             <button type="submit" className={buttonClassName}>
               Plan my trip
             </button>

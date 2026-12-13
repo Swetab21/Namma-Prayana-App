@@ -1,22 +1,16 @@
 import { z } from "zod";
 
 export const MAX_TRIP_DAYS = 7;
-export const MAX_TRIP_DESCRIPTION_LENGTH = 1000;
+export const MAX_CITY_LENGTH = 80;
+export const MAX_DESTINATIONS_LENGTH = 200;
+export const MAX_PREFERENCES_LENGTH = 300;
 
-const tripDaysSchema = z.number().int().min(1).max(MAX_TRIP_DAYS);
-
-export const tripRequestSchema = z.union([
-  z.object({
-    description: z.string().trim().min(1).max(MAX_TRIP_DESCRIPTION_LENGTH),
-    days: tripDaysSchema,
-  }),
-  z.object({
-    startCity: z.string().trim().min(1).max(80),
-    destinations: z.string().trim().min(1).max(200),
-    days: tripDaysSchema,
-    preferences: z.string().trim().max(300).optional(),
-  }),
-]);
+export const tripRequestSchema = z.object({
+  startCity: z.string().trim().min(1).max(MAX_CITY_LENGTH),
+  destinations: z.string().trim().min(1).max(MAX_DESTINATIONS_LENGTH),
+  days: z.number().int().min(1).max(MAX_TRIP_DAYS),
+  preferences: z.string().trim().max(MAX_PREFERENCES_LENGTH).optional(),
+});
 
 export const tripPlanSchema = z.object({
   days: z
