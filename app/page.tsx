@@ -1,6 +1,6 @@
 import { MovieQuoteButton } from "@/components/movie-quote-button";
 import { Rangoli } from "@/components/rangoli";
-import { ScenicBackground, ScenicPhotoCredits } from "@/components/scenic-background";
+import { ScenicPhotoCredits } from "@/components/scenic-background";
 import { TripPlanner } from "@/components/trip-planner";
 
 type ChangelogEntry = {
@@ -15,8 +15,9 @@ const changelog: ChangelogEntry[] = [
     milestone: "M4",
     title: "Scenic backgrounds and trip preferences",
     changes: [
-      "Photos of Hampi, Belur, and Halebidu on the home page",
+      "People-free photos of Hampi, Belur, and Halebidu behind the whole page",
       "Passenger counts and preferred hotel stars guide itinerary suggestions",
+      "Trip chat converts costs and shows a dated currency estimate",
     ],
   },
   {
@@ -52,8 +53,7 @@ const changelog: ChangelogEntry[] = [
 
 export default function Home() {
   return (
-    <main className="bg-palace-night relative flex flex-1 items-center justify-center overflow-hidden px-6 py-24 text-white">
-      <ScenicBackground />
+    <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-24 text-white">
       {/* Decorative rangoli art, behind everything */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <Rangoli className="absolute bottom-0 left-1/2 w-[150vmin] max-w-none -translate-x-1/2 translate-y-1/2 opacity-20 sm:w-[100vmin]" />

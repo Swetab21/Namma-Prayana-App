@@ -1,6 +1,6 @@
 "use client";
 
-import { parseJsonEventStream, uiMessageChunkSchema } from "ai";
+import { parseJsonEventStream, uiMessageChunkSchema, type FinishReason } from "ai";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import {
   CHAT_REPLY_ERROR,
@@ -11,13 +11,34 @@ import {
   MAX_CHAT_QUESTION_LENGTH,
   type ChatTurn,
 } from "@/lib/trip-chat";
+import {
+  CURRENCY_UNAVAILABLE,
+  CURRENCY_UNSUPPORTED,
+  currencyConversionResultSchema,
+  type CurrencyConversionResult,
+} from "@/lib/trip-currency";
 import type { TripPlan } from "@/lib/trip-plan";
 
+type ChatReply = { text: string; conversions: CurrencyConversionResult[] };
+type ChatEntry = { question: string; reply: ChatReply };
 type PendingReply =
-  | { status: "streaming"; question: string; answer: string }
+  | ({ status: "streaming" } & ChatEntry)
   | { status: "error"; question: string; message: string };
 
-async function readReply(response: Response, onText: (text: string) => void) {
+const emptyReply: ChatReply = { text: "", conversions: [] };
+const formatConvertedAmount = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+function currencyResultText(result: CurrencyConversionResult) {
+  if (result.status === "unavailable") return result.message;
+
+  const converted = formatConvertedAmount.format(result.convertedAmount);
+  return `Estimate · ${result.amount} ${result.base} ≈ ${converted} ${result.currency} · Rate date ${result.rateDate}`;
+}
+
+async function readReply(response: Response, onReply: (reply: ChatReply) => void) {
   if (response.status === 503) {
     throw new Error(CHAT_UNAVAILABLE_ERROR);
   }
@@ -29,8 +50,9 @@ async function readReply(response: Response, onText: (text: string) => void) {
     stream: response.body,
     schema: uiMessageChunkSchema,
   }).getReader();
-  let answer = "";
-  let finished = false;
+  let text = "";
+  let finishReason: FinishReason | undefined;
+  const conversions = new Map<string, CurrencyConversionResult>();
 
   try {
     for (;;) {
@@ -44,21 +66,38 @@ async function readReply(response: Response, onText: (text: string) => void) {
         throw new Error(part.errorText === CHAT_TIMEOUT_ERROR ? CHAT_TIMEOUT_ERROR : CHAT_REPLY_ERROR);
       }
       if (part.type === "text-delta") {
-        answer += part.delta;
-        onText(answer);
+        text += part.delta;
+        onReply({ text, conversions: [...conversions.values()] });
       }
-      if (part.type === "finish") finished = part.finishReason === "stop";
+      if (part.type === "tool-output-available") {
+        const result = currencyConversionResultSchema.safeParse(part.output);
+        conversions.set(part.toolCallId, result.success
+          ? result.data
+          : { status: "unavailable", message: CURRENCY_UNAVAILABLE });
+        onReply({ text, conversions: [...conversions.values()] });
+      }
+      if (part.type === "tool-input-error" || part.type === "tool-output-error") {
+        conversions.set(part.toolCallId, {
+          status: "unavailable",
+          message: part.type === "tool-input-error" ? CURRENCY_UNSUPPORTED : CURRENCY_UNAVAILABLE,
+        });
+        onReply({ text, conversions: [...conversions.values()] });
+      }
+      if (part.type === "finish") finishReason = part.finishReason;
     }
   } finally {
     reader.releaseLock();
   }
 
-  if (!finished || !answer.trim()) throw new Error(CHAT_REPLY_ERROR);
-  return answer.trim();
+  if (conversions.size && (finishReason === "stop" || finishReason === "tool-calls")) {
+    return { text: "", conversions: [...conversions.values()] };
+  }
+  if (finishReason !== "stop" || !text.trim()) throw new Error(CHAT_REPLY_ERROR);
+  return { text: text.trim(), conversions: [] };
 }
 
 export function TripChat({ itinerary }: { itinerary: TripPlan }) {
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
+  const [turns, setTurns] = useState<ChatEntry[]>([]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<PendingReply | null>(null);
   const request = useRef<AbortController | null>(null);
@@ -82,12 +121,13 @@ export function TripChat({ itinerary }: { itinerary: TripPlan }) {
     request.current = controller;
     followLatest.current = true;
     setDraft("");
-    setPending({ status: "streaming", question, answer: "" });
+    setPending({ status: "streaming", question, reply: emptyReply });
 
     try {
-      const history = turns.slice(-MAX_CHAT_HISTORY).map((turn) => ({
-        question: turn.question,
-        answer: turn.answer.slice(0, MAX_CHAT_HISTORY_ANSWER_LENGTH),
+      const history: ChatTurn[] = turns.slice(-MAX_CHAT_HISTORY).map(({ question, reply }) => ({
+        question,
+        answer: (reply.text || reply.conversions.map(currencyResultText).join("\n"))
+          .slice(0, MAX_CHAT_HISTORY_ANSWER_LENGTH),
       }));
       const response = await fetch("/api/trip-chat", {
         method: "POST",
@@ -95,13 +135,13 @@ export function TripChat({ itinerary }: { itinerary: TripPlan }) {
         body: JSON.stringify({ itinerary, history, question }),
         signal: AbortSignal.any([controller.signal, deadline]),
       });
-      const answer = await readReply(response, (text) => {
+      const reply = await readReply(response, (reply) => {
         if (!controller.signal.aborted) {
-          setPending({ status: "streaming", question, answer: text });
+          setPending({ status: "streaming", question, reply });
         }
       });
       if (!controller.signal.aborted) {
-        setTurns((previous) => [...previous, { question, answer }]);
+        setTurns((previous) => [...previous, { question, reply }]);
         setPending(null);
       }
     } catch (error) {
@@ -126,7 +166,7 @@ export function TripChat({ itinerary }: { itinerary: TripPlan }) {
   }
 
   const entries = pending
-    ? [...turns, { question: pending.question, answer: streaming ? pending.answer : "" }]
+    ? [...turns, { question: pending.question, reply: streaming ? pending.reply : emptyReply }]
     : turns;
 
   return (
@@ -137,7 +177,7 @@ export function TripChat({ itinerary }: { itinerary: TripPlan }) {
       <h2 id="trip-chat-heading" className="text-xl font-semibold">Ask about your trip</h2>
       {entries.length === 0 ? (
         <p className="mt-2 text-sm text-slate-300">
-          Ask about a day, an estimated cost, or a change you’re considering.
+          Ask about a day, convert a cost to another currency, or explore a change.
         </p>
       ) : (
         <div
@@ -152,16 +192,25 @@ export function TripChat({ itinerary }: { itinerary: TripPlan }) {
           }}
         >
           <ol role="list" className="grid gap-4 pb-1 text-sm">
-            {entries.map(({ question, answer }, index) => (
+            {entries.map(({ question, reply }, index) => (
               <li key={index} className="grid gap-2">
                 <p className="ml-6 rounded-xl bg-amber-300/15 px-3 py-2 wrap-anywhere">
                   <span className="sr-only">You asked: </span>{question}
                 </p>
-                {answer && (
+                {reply.text && reply.conversions.length === 0 && (
                   <p className="mr-6 rounded-xl bg-white/10 px-3 py-2 leading-relaxed wrap-anywhere whitespace-pre-wrap">
-                    <span className="sr-only">Trip planner: </span>{answer}
+                    <span className="sr-only">Trip planner: </span>{reply.text}
                   </p>
                 )}
+                {reply.conversions.map((result, resultIndex) => (
+                  <p
+                    key={resultIndex}
+                    role={result.status === "unavailable" ? "alert" : undefined}
+                    className="mr-6 rounded-xl bg-white/10 px-3 py-2 leading-relaxed wrap-anywhere"
+                  >
+                    {currencyResultText(result)}
+                  </p>
+                ))}
               </li>
             ))}
           </ol>

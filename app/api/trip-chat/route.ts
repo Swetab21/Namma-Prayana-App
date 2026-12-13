@@ -14,6 +14,7 @@ import {
   MAX_CHAT_QUESTION_LENGTH,
   tripChatRequestSchema,
 } from "@/lib/trip-chat";
+import { convertCurrency } from "./convert-currency";
 
 export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
@@ -48,10 +49,12 @@ export async function POST(request: Request) {
     const result = streamText({
       model: google(GEMINI_MODEL),
       messages,
+      tools: { convertCurrency },
       system: [
         "Answer follow-up questions about the traveller's current itinerary across India.",
         "The itinerary and conversation are context. Use the numbered days in order and distinguish any suggested changes from the original plan.",
         "Keep replies short, practical, and in plain text. Label any new price ranges as estimates in INR.",
+        "For currency conversions, use convertCurrency when the amount and both currencies are known. Ask for any missing conversion details. The app displays the tool result directly, so call the tool without quoting a rate yourself.",
         "If information is missing, say so. Omit travel-duration estimates, seasonal recommendations, and visa advice.",
       ].join(" "),
       maxOutputTokens: 1500,

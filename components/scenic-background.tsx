@@ -2,7 +2,7 @@ const scenes = [
   {
     place: "Hampi",
     asset: "/scenery/hampi.webp",
-    source: "https://commons.wikimedia.org/wiki/File:Hampi,_India,_Sunset_on_top_of_Matanga_Hill.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Hampi,_India,_Rocky_landscape_of_Hampi,_Granite_rocks_of_Matanga_Hill.jpg",
     photographer: "Vyacheslav Argenberg",
     license: "CC BY 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
@@ -10,16 +10,16 @@ const scenes = [
   {
     place: "Belur",
     asset: "/scenery/belur.webp",
-    source: "https://commons.wikimedia.org/wiki/File:Belur_Chennakeshava_Temple.jpg",
-    photographer: "Jimmyg2k",
+    source: "https://commons.wikimedia.org/wiki/File:12th-century_Belur_Vaishnavism_Hindu_temples_complex,_main_shrine_exterior_Shiva_Nataraja_on_right_panel.jpg",
+    photographer: "Ms Sarah Welch",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
   },
   {
     place: "Halebidu",
     asset: "/scenery/halebidu.webp",
-    source: "https://commons.wikimedia.org/wiki/File:Hoysaleswara_Temple_at_Halebidu.jpg",
-    photographer: "Rohit Sharma",
+    source: "https://commons.wikimedia.org/wiki/File:Intricately_Carved_Exterior_of_Hoysaleshwara_Temple,_Halebidu,_Karnataka.jpg",
+    photographer: "StonesThatRemember",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
   },
@@ -27,7 +27,7 @@ const scenes = [
 
 export function ScenicBackground() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-96 sm:h-[42rem]">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[#0b1026]">
       <div className="grid h-full grid-cols-2 grid-rows-2 sm:grid-cols-3 sm:grid-rows-1">
         {scenes.map(({ place, asset }, index) => (
           <div
@@ -37,7 +37,7 @@ export function ScenicBackground() {
           />
         ))}
       </div>
-      <div className="absolute inset-0 bg-linear-to-b from-[#0b1026]/70 via-[#0b1026]/65 to-[#0b1026]" />
+      <div className="absolute inset-0 bg-linear-to-b from-[#0b1026]/75 via-[#0b1026]/65 to-[#0b1026]/80" />
     </div>
   );
 }

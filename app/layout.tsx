@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ScenicBackground } from "@/components/scenic-background";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,9 +24,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="isolate min-h-full flex flex-col">
+        <ScenicBackground />
         {children}
-        <footer className="mt-auto bg-slate-950 px-6 py-4 text-center text-sm text-slate-300">
+        <footer className="mt-auto bg-slate-950/75 px-6 py-4 text-center text-sm text-slate-300">
           Powered by Sweta
         </footer>
       </body>
