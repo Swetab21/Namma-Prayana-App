@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
+import { TripChat } from "@/components/trip-chat";
 import {
   MAX_CITY_LENGTH,
   MAX_DESTINATIONS_LENGTH,
@@ -14,7 +15,7 @@ import {
 type PlannerState =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "done"; plan: TripPlan }
+  | { status: "done" }
   | { status: "error"; message: string; trip: TripRequest };
 
 const formatInr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
@@ -25,6 +26,7 @@ const buttonClassName =
 
 export function TripPlanner() {
   const [state, setState] = useState<PlannerState>({ status: "idle" });
+  const [result, setResult] = useState<{ plan: TripPlan; version: number } | null>(null);
   const loading = state.status === "loading";
 
   async function planTrip(trip: TripRequest) {
@@ -58,7 +60,8 @@ export function TripPlanner() {
         setState({ status: "error", message: fallbackMessage, trip });
         return;
       }
-      setState({ status: "done", plan: plan.data });
+      setResult((previous) => ({ plan: plan.data, version: (previous?.version ?? 0) + 1 }));
+      setState({ status: "done" });
     } catch {
       setState({
         status: "error",
@@ -85,7 +88,7 @@ export function TripPlanner() {
     <section aria-labelledby="trip-form-heading" className="mt-10 text-left">
       <form
         onSubmit={submitTrip}
-        className="rounded-2xl border border-white/15 bg-slate-950/55 p-5 sm:p-6"
+        className="mx-auto max-w-xl rounded-2xl border border-white/15 bg-slate-950/55 p-5 sm:p-6"
       >
         <h2 id="trip-form-heading" className="mb-5 text-xl font-semibold">
           Plan your trip
@@ -139,13 +142,13 @@ export function TripPlanner() {
         </fieldset>
       </form>
 
-      <p role="status" className="mt-3 text-sm text-slate-200 empty:hidden">
+      <p role="status" className="mx-auto mt-3 max-w-xl text-sm text-slate-200 empty:hidden">
         {loading && "Putting together your trip plan…"}
         {state.status === "done" && "Your trip plan is ready."}
       </p>
 
       {state.status === "error" && (
-        <div className="mt-4 rounded-xl border border-rose-300/40 bg-slate-950/75 p-4">
+        <div className="mx-auto mt-4 max-w-xl rounded-xl border border-rose-300/40 bg-slate-950/75 p-4">
           <p role="alert" className="text-sm text-rose-100">{state.message}</p>
           <button
             type="button"
@@ -157,21 +160,24 @@ export function TripPlanner() {
         </div>
       )}
 
-      {state.status === "done" && (
-        <section aria-labelledby="itinerary-heading" className="mt-6">
-          <h2 id="itinerary-heading" className="text-xl font-semibold">Your itinerary</h2>
-          <ol role="list" className="mt-3 grid gap-3">
-            {state.plan.days.map((day, index) => (
-              <li key={index} className="rounded-xl border border-white/15 bg-slate-950/70 p-4">
-                <h3 className="font-semibold">Day {index + 1} · {day.title}</h3>
-                <p className="mt-2 text-sm text-slate-200">{day.itinerary}</p>
-                <p className="mt-3 text-sm text-amber-200">
-                  Estimated cost per person · INR {formatInr.format(day.costMinInr)}–{formatInr.format(day.costMaxInr)}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
+      {result && (
+        <div className="mx-auto mt-6 grid max-w-xl gap-6 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-start">
+          <section aria-labelledby="itinerary-heading" className="min-w-0">
+            <h2 id="itinerary-heading" className="text-xl font-semibold">Your itinerary</h2>
+            <ol role="list" className="mt-3 grid gap-3">
+              {result.plan.days.map((day, index) => (
+                <li key={index} className="rounded-xl border border-white/15 bg-slate-950/70 p-4">
+                  <h3 className="font-semibold">Day {index + 1} · {day.title}</h3>
+                  <p className="mt-2 text-sm text-slate-200">{day.itinerary}</p>
+                  <p className="mt-3 text-sm text-amber-200">
+                    Estimated cost per person · INR {formatInr.format(day.costMinInr)}–{formatInr.format(day.costMaxInr)}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <TripChat key={result.version} itinerary={result.plan} />
+        </div>
       )}
     </section>
   );

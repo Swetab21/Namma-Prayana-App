@@ -11,6 +11,14 @@ type ChangelogEntry = {
 // Newest first. Add an entry here each time you finish a milestone.
 const changelog: ChangelogEntry[] = [
   {
+    milestone: "M3",
+    title: "Trip follow-up chat",
+    changes: [
+      "Ask questions beside the itinerary and read replies as they arrive",
+      "Follow up on a day, an estimated cost, or a change you’re considering",
+    ],
+  },
+  {
     milestone: "M2",
     title: "Day-by-day trip planner",
     changes: [
@@ -43,22 +51,26 @@ export default function Home() {
         <Rangoli className="absolute -right-20 -top-20 w-52 opacity-15 sm:-right-28 sm:-top-28 sm:w-80" />
       </div>
 
-      <div className="relative w-full max-w-xl text-center">
-        <p className="text-sm font-medium uppercase tracking-widest text-amber-300">
-          AI Developers Workshop
-        </p>
-        <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">
-          India Trip Planner
-        </h1>
-        <p className="mt-4 text-lg text-white/75">
-          Create a day-by-day plan for your trip across India.
-        </p>
+      <div className="relative w-full max-w-5xl text-center">
+        <header className="mx-auto max-w-xl">
+          <p className="text-sm font-medium uppercase tracking-widest text-amber-300">
+            AI Developers Workshop
+          </p>
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">
+            India Trip Planner
+          </h1>
+          <p className="mt-4 text-lg text-white/75">
+            Create a day-by-day plan for your trip across India.
+          </p>
+        </header>
 
         <TripPlanner />
 
-        <MovieQuoteButton />
+        <div className="mx-auto max-w-xl">
+          <MovieQuoteButton />
+        </div>
 
-        <section aria-labelledby="changelog" className="mt-16 text-left">
+        <section aria-labelledby="changelog" className="mx-auto mt-16 max-w-xl text-left">
           <h2
             id="changelog"
             className="text-sm font-medium uppercase tracking-widest text-white/60"
