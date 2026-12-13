@@ -113,7 +113,7 @@ ai-app-starter/
 │       └── movie-quote/route.ts # POST /api/movie-quote: asks Gemini for a quote (server only)
 ├── components/
 │   ├── movie-quote-button.tsx # "Show me a movie quote" button (runs in the browser)
-│   └── rangoli.tsx           # Decorative rangoli art for the landing page
+│   └── scenic-background.tsx # Full-page Stone Chariot background and photo credit
 ├── lib/
 │   ├── model.ts              # GEMINI_MODEL: the one place the model ID lives
 │   └── gemini-errors.ts      # Friendly messages for key and model problems

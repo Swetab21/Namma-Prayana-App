@@ -1,5 +1,4 @@
 import { MovieQuoteButton } from "@/components/movie-quote-button";
-import { Rangoli } from "@/components/rangoli";
 import { ScenicPhotoCredits } from "@/components/scenic-background";
 import { TripPlanner } from "@/components/trip-planner";
 
@@ -15,7 +14,7 @@ const changelog: ChangelogEntry[] = [
     milestone: "M4",
     title: "Scenic backgrounds and trip preferences",
     changes: [
-      "People-free photos of Hampi, Belur, and Halebidu behind the whole page",
+      "Hampi’s Stone Chariot behind the whole page",
       "Passenger counts and preferred hotel stars guide itinerary suggestions",
       "Trip chat converts costs and shows a dated currency estimate",
     ],
@@ -53,14 +52,7 @@ const changelog: ChangelogEntry[] = [
 
 export default function Home() {
   return (
-    <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-24 text-white">
-      {/* Decorative rangoli art, behind everything */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <Rangoli className="absolute bottom-0 left-1/2 w-[150vmin] max-w-none -translate-x-1/2 translate-y-1/2 opacity-20 sm:w-[100vmin]" />
-        <Rangoli className="absolute -left-20 -top-20 w-52 opacity-15 sm:-left-28 sm:-top-28 sm:w-80" />
-        <Rangoli className="absolute -right-20 -top-20 w-52 opacity-15 sm:-right-28 sm:-top-28 sm:w-80" />
-      </div>
-
+    <main className="relative flex flex-1 items-center justify-center px-6 py-24 text-white">
       <div className="relative w-full max-w-5xl text-center">
         <header className="mx-auto max-w-xl">
           <p className="text-sm font-medium uppercase tracking-widest text-amber-300">
