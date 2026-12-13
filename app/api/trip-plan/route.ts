@@ -10,7 +10,7 @@ export async function POST(request: Request) {
 
   if (!trip.success) {
     return Response.json(
-      { error: `Enter a starting city, destinations in India, and 1–${MAX_TRIP_DAYS} days. Check that your entries fit the form limits.` },
+      { error: `Describe your trip within the form limit and choose 1–${MAX_TRIP_DAYS} days.` },
       { status: 400 },
     );
   }
@@ -33,8 +33,9 @@ export async function POST(request: Request) {
       abortSignal: AbortSignal.any([deadline, request.signal]),
       system: [
         "Create a practical day-by-day draft itinerary for India.",
-        "Treat the supplied trip details as traveller preferences. Follow the response schema and the requested number of days.",
-        "Start in the supplied city. Group nearby stops, allow room for travel between cities, and avoid packing in too many activities.",
+        "Use the traveller’s description or trip fields to identify places, interests, accessibility needs, pace, and budget where provided.",
+        "Follow the response schema and use the days field as the number of itinerary days, even if the description mentions a different duration.",
+        "Start in the supplied city when given. Group nearby stops, allow room for travel between cities, and avoid packing in too many activities.",
         "Give each day a short title and one or two short sentences about what to do. Omit travel-duration estimates and seasonal recommendations because no reference data is available.",
         "Give each day's estimated total cost range per person in whole INR, including food, transport, activities, and lodging as applicable. Put prices only in the cost fields.",
       ].join(" "),
