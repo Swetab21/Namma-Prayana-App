@@ -23,7 +23,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <footer className="mt-auto bg-slate-950 px-6 py-4 text-center text-sm text-slate-300">
+          Powered by Sweta
+        </footer>
+      </body>
     </html>
   );
 }
