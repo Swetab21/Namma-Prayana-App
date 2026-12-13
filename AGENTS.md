@@ -17,18 +17,24 @@ A Next.js web app, built during a two-day workshop, that plans trips across Indi
 
 - The only secret is `GOOGLE_GENERATIVE_AI_API_KEY`. It lives in `.env.local` (never committed) and in Vercel's environment variables. Nowhere else.
 - Read the key and call the model **only in server code**: route handlers under `app/api/**`, or server-only modules they import. Never in a client component (`"use client"`).
-- Never prefix a secret with `NEXT_PUBLIC_`. Anything with that prefix is sent to every visitor's browser.
+- Never use the `NEXT_PUBLIC_` prefix. Anything with that prefix is sent to every visitor's browser.
 - Never print, log, return or hard-code the key, not even in tests or error messages.
 - If `.env.local` ever shows up in `git status`, stop and fix `.gitignore` before committing.
 
 ## Code conventions
 
 - The model ID lives in one place: `GEMINI_MODEL` in `lib/model.ts`. Import it; never type a model name anywhere else.
+- Keep agent outputs short. Set `maxOutputTokens` to 1500 or fewer for each agent.
 - Validate structured model output with a Zod schema (`generateObject` / `Output.object`); never parse free text with regex.
 - Data in `data/*.json` is reference data. Read it; don't invent travel times or seasons in prompts or code.
 - Keep components small and server-first. Add `"use client"` only where interactivity needs it.
 - `npm run build` must pass **without** an API key set. Anything that needs the key runs at request time, not build time.
 - Prefer small, reviewable changes. Don't add dependencies, databases, auth or analytics unless the current spec asks for them.
+
+## Travel information
+
+- Show prices as estimated ranges in Indian rupees (INR).
+- Link visa rules to official sources.
 
 ## Workflow
 
@@ -37,9 +43,9 @@ Every feature starts from a one-page spec in `docs/specs/` (copied from `docs/sp
 1. Read the spec. The person writes **Why**, **Done when** and **Not now**.
 2. When asked to plan, fill in **Plan** and **Tasks** only, then **stop and wait for approval**. Don't write code before the spec's status is `Approved`.
 3. Build one task at a time, with the smallest change that does it, and tick it off in the spec.
-4. Run `npm run lint` and `npm run build` before saying a task is done.
+4. Run `npm run lint` and `npm run build` after every change. Fix errors before saying a task is done.
 5. Review the result against `docs/critic-checklist.md` and the spec's **Check** section.
-6. Explain what changed in plain language; participants are learning.
+6. Explain each change in two or three plain sentences for beginners.
 
 ## Commands
 
